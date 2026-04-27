@@ -1,0 +1,579 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #bios {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    background: #0a0a1a;
+    color: #c8c8c8;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #333;
+    user-select: none;
+  }
+  #header {
+    background: #000080;
+    color: #fff;
+    padding: 4px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    border-bottom: 2px solid #4444cc;
+  }
+  #header .brand { color: #ffff00; font-weight: bold; }
+  #body { display: flex; flex: 1; }
+  #sidebar {
+    width: 200px;
+    background: #0c0c2a;
+    border-right: 1px solid #2a2a5a;
+    padding: 8px 0;
+    flex-shrink: 0;
+  }
+  .tab {
+    padding: 6px 14px;
+    cursor: pointer;
+    color: #aaa;
+    font-size: 12px;
+    border-left: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .tab:hover { color: #fff; background: #1a1a3a; }
+  .tab.active { color: #ffff00; background: #1a1a4a; border-left: 3px solid #4444ff; }
+  .tab-icon { margin-right: 6px; font-size: 11px; }
+  #main { flex: 1; padding: 10px 16px; overflow-y: auto; }
+  .section-title {
+    color: #00aaff;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid #2a2a5a;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border-bottom: 1px solid #111133;
+    cursor: pointer;
+    min-height: 28px;
+  }
+  .row:hover { background: #1a1a3a; }
+  .row.focused { background: #000066; color: #fff; }
+  .row .label { color: #ddd; font-size: 12px; flex: 1; }
+  .row .label small { display: block; color: #666; font-size: 10px; margin-top: 1px; }
+  .row .value { color: #00ff88; font-size: 12px; min-width: 120px; text-align: right; }
+  .row .value.yellow { color: #ffff00; }
+  .row .value.red { color: #ff5555; }
+  .row .value.cyan { color: #00ffff; }
+  .row .value.gray { color: #888; }
+  .row.header-row { background: #0c0c3a; cursor: default; }
+  .row.header-row .label { color: #88aaff; font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .group-separator { height: 8px; }
+  .info-bar {
+    background: #0c0c2a;
+    border-top: 1px solid #2a2a5a;
+    padding: 6px 12px;
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: #888;
+  }
+  .info-bar span { color: #aaa; }
+  .info-bar .key { color: #ffff44; }
+  .popup-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .popup {
+    background: #0c1040;
+    border: 1px solid #4444aa;
+    padding: 0;
+    width: 340px;
+    font-size: 12px;
+  }
+  .popup-title {
+    background: #000080;
+    color: #ffff00;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #4444aa;
+  }
+  .popup-body { padding: 8px 0; }
+  .popup-option {
+    padding: 5px 16px;
+    cursor: pointer;
+    color: #ccc;
+  }
+  .popup-option:hover, .popup-option.selected { background: #000066; color: #ffff00; }
+  .popup-footer {
+    border-top: 1px solid #2a2a5a;
+    padding: 6px 12px;
+    color: #888;
+    font-size: 11px;
+  }
+  .info-panel {
+    width: 220px;
+    background: #080820;
+    border-left: 1px solid #2a2a5a;
+    padding: 10px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .info-panel .tip-title { color: #00aaff; margin-bottom: 6px; font-size: 12px; }
+  .info-panel .tip-body { color: #888; line-height: 1.5; }
+  #top-nav {
+    background: #000060;
+    display: flex;
+    gap: 2px;
+    padding: 4px 8px 0;
+    border-bottom: 2px solid #4444cc;
+  }
+  .top-tab {
+    padding: 4px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #aaa;
+    background: #000040;
+    border: 1px solid #333399;
+    border-bottom: none;
+  }
+  .top-tab:hover { color: #fff; background: #0000a0; }
+  .top-tab.active { color: #ffff00; background: #000080; }
+  .subsection { margin: 4px 0 8px 0; }
+  .toggle-btn {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 11px;
+    border: 1px solid #444;
+    cursor: pointer;
+    margin: 0 2px;
+    color: #aaa;
+  }
+  .toggle-btn.on { background: #003300; color: #00ff88; border-color: #00aa44; }
+  .toggle-btn.off { background: #330000; color: #ff6666; border-color: #aa2222; }
+</style>
+
+<div id="bios">
+  <div id="header">
+    <span class="brand">AMI UEFI BIOS Utility</span>
+    <span id="clock">Loading...</span>
+    <span>Version: F.3A</span>
+  </div>
+  <div id="top-nav" id="topnav"></div>
+  <div id="body">
+    <div id="sidebar"></div>
+    <div id="main"></div>
+    <div class="info-panel">
+      <div class="tip-title">Item Help</div>
+      <div class="tip-body" id="help-text">Use arrow keys or click to navigate options. Press Enter to modify a setting.</div>
+    </div>
+  </div>
+  <div class="info-bar">
+    <span><span class="key">↑↓</span> Navigate</span>
+    <span><span class="key">Enter</span> Select</span>
+    <span><span class="key">+/-</span> Change</span>
+    <span><span class="key">F10</span> Save &amp; Exit</span>
+    <span><span class="key">Esc</span> Back/Exit</span>
+  </div>
+</div>
+
+<script>
+const state = {
+  page: 'main',
+  focused: 0,
+  popup: null,
+  settings: {
+    xmp: 'Disabled',
+    boot_mode: 'UEFI',
+    secure_boot: 'Enabled',
+    csm: 'Disabled',
+    fast_boot: 'Enabled',
+    boot_order: ['Windows Boot Manager', 'UEFI: Samsung SSD 980 Pro', 'UEFI: USB Drive'],
+    cpu_vcore: '1.250 V',
+    cpu_ratio: '50',
+    pbo: 'Auto',
+    fan_control: 'Standard',
+    iommu: 'Auto',
+    sgx: 'Software Controlled',
+    tpm: 'Enabled',
+    nvme_raid: 'Disabled',
+    resizable_bar: 'Enabled',
+    above_4g: 'Enabled',
+    pcie_speed: 'Auto',
+    sata_mode: 'AHCI',
+    onboard_audio: 'Enabled',
+    onboard_lan: 'Enabled',
+    usb_30: 'Enabled',
+    wake_on_lan: 'Disabled',
+    power_on_ac: 'Last State',
+    erp: 'Disabled',
+    cpu_fan_speed: 'Standard',
+    pump_fan: 'Disabled',
+    q_fan_tuning: 'Standard',
+    spread_spectrum: 'Auto',
+    load_line: 'Level 3',
+    digi_power: 'Enabled',
+    cpu_cache_ratio: 'Auto',
+    bclk: '100.0',
+  }
+};
+
+const pages = {
+  main: {
+    label: 'Main',
+    icon: '⌂',
+    sections: [
+      { title: 'System Overview' },
+      { label: 'BIOS Version', value: () => 'F.3A', help: 'Current BIOS firmware version. Visit manufacturer site to check for updates.' },
+      { label: 'Build Date', value: () => '01/15/2025', help: 'Date the BIOS firmware was compiled.' },
+      { label: 'Processor', value: () => 'AMD Ryzen 9 7950X', help: 'Detected CPU model and generation.' },
+      { label: 'Processor Speed', value: () => '4500 MHz', help: 'Current CPU operating speed.' },
+      { label: 'Microcode', value: () => '0x0A101344', help: 'CPU microcode revision loaded at boot.' },
+      { label: 'Cache L1/L2/L3', value: () => '1MB / 16MB / 64MB', help: 'CPU cache hierarchy sizes.' },
+      { sep: true },
+      { title: 'Memory Info' },
+      { label: 'Total Memory', value: () => '65536 MB', help: 'Total installed DRAM capacity.' },
+      { label: 'Memory Frequency', value: () => '4800 MHz', help: 'Current DRAM operating frequency.' },
+      { label: 'Memory Type', value: () => 'DDR5', help: 'Installed memory technology standard.' },
+      { label: 'DIMM A1', value: () => '32768 MB (Corsair)', help: 'Module in slot A1.' },
+      { label: 'DIMM B1', value: () => '32768 MB (Corsair)', help: 'Module in slot B1.' },
+      { sep: true },
+      { title: 'System Time & Date' },
+      { label: 'System Date', value: () => new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'}), help: 'Real-time clock date. Configurable.' },
+      { label: 'System Time', value: () => new Date().toLocaleTimeString('en-US',{hour12:false}), help: 'Real-time clock time. Configurable.' },
+      { sep: true },
+      { title: 'Storage Devices' },
+      { label: 'M.2_1 (PCIe 5.0)', value: () => 'Samsung 980 Pro 2TB', help: 'NVMe device in primary M.2 slot.' },
+      { label: 'M.2_2 (PCIe 4.0)', value: () => 'Not Installed', valueClass: 'gray', help: 'NVMe device in secondary M.2 slot.' },
+      { label: 'SATA 1', value: () => 'Seagate BarraCuda 4TB', help: 'SATA device on port 1.' },
+      { label: 'SATA 2', value: () => 'Not Installed', valueClass: 'gray', help: 'SATA device on port 2.' },
+    ]
+  },
+  ai_tweaker: {
+    label: 'Ai Tweaker',
+    icon: '⚡',
+    sections: [
+      { title: 'CPU Performance Tuning' },
+      { label: 'Ai Overclock Tuner', value: () => state.settings.xmp, key: 'xmp', options: ['Auto','XMP I','XMP II','DOCP','Manual'], help: 'Intel XMP / AMD EXPO memory profile. Enables rated memory speed from SPD extended profile.' },
+      { label: 'CPU Core Ratio', value: () => state.settings.cpu_ratio, key: 'cpu_ratio', options: ['Auto','48','49','50','51','52','53'], help: 'CPU multiplier. Multiplied by BCLK (default 100 MHz) to determine core speed. 50 × 100 = 5.0 GHz.' },
+      { label: 'BCLK Frequency', value: () => state.settings.bclk + ' MHz', key: 'bclk', options: ['100.0','100.5','101.0','102.0'], help: 'Base clock. Affects CPU, PCIe, and memory speeds. Small changes can improve or destabilize system.' },
+      { label: 'CPU Cache Ratio', value: () => state.settings.cpu_cache_ratio, key: 'cpu_cache_ratio', options: ['Auto','40','42','44','46','48'], help: 'L3 cache / Infinity Fabric multiplier. Can be tuned independently of core ratio.' },
+      { label: 'Precision Boost Overdrive', value: () => state.settings.pbo, key: 'pbo', options: ['Auto','Disabled','Enabled','Advanced'], help: 'AMD PBO allows the CPU to boost beyond stock limits if power and thermal headroom permits. Use with good cooling.' },
+      { sep: true },
+      { title: 'CPU Voltage' },
+      { label: 'CPU Core Voltage', value: () => state.settings.cpu_vcore, key: 'cpu_vcore', options: ['Auto','0.900 V','1.000 V','1.100 V','1.200 V','1.250 V','1.300 V','1.350 V'], help: 'Core VID supplied to CPU. Increasing voltage allows higher clocks but raises heat and reduces CPU longevity.' },
+      { label: 'Load-Line Calibration', value: () => state.settings.load_line, key: 'load_line', options: ['Auto','Level 1','Level 2','Level 3','Level 4','Level 5'], help: 'Compensates for voltage droop under load. Higher levels maintain voltage closer to set point under heavy load.' },
+      { label: 'DIGI+ Power Control', value: () => state.settings.digi_power, key: 'digi_power', options: ['Enabled','Disabled'], help: 'ASUS proprietary digital VRM controller. Enables fine-grained CPU power delivery tuning.' },
+      { sep: true },
+      { title: 'Memory Tuning' },
+      { label: 'Memory Frequency', value: () => '4800 MHz', help: 'Current effective DRAM speed. Change via XMP or Manual mode.' },
+      { label: 'Memory Timings', value: () => '36-44-44-76', help: 'CAS-tRCD-tRP-tRAS latency values. Tighter = faster but may need higher voltage.' },
+      { label: 'Memory Voltage (VDDIO)', value: () => '1.100 V', help: 'DDR5 VDDIO bus voltage. Default 1.1V, can raise to 1.35V with XMP.' },
+    ]
+  },
+  advanced: {
+    label: 'Advanced',
+    icon: '≡',
+    sections: [
+      { title: 'CPU Configuration' },
+      { label: 'SVM Mode (Virtualization)', value: () => 'Enabled', help: 'AMD Secure Virtual Machine. Required for VMs (Hyper-V, VirtualBox, WSL2, Docker).' },
+      { label: 'IOMMU', value: () => state.settings.iommu, key: 'iommu', options: ['Auto','Enabled','Disabled'], help: 'I/O Memory Management Unit. Required for PCIe passthrough in virtual machines.' },
+      { label: 'PSS Support', value: () => 'Enabled', help: 'Processor Performance States — power state reporting to OS for CPU frequency scaling.' },
+      { label: 'NX Mode', value: () => 'Enabled', help: 'No-Execute page protection bit. Prevents code execution in data-only memory regions (security feature).' },
+      { label: 'Core Performance Boost', value: () => 'Enabled', help: 'AMD CPB (Turbo Boost equivalent). Allows CPU to automatically boost clock speed on lightly-threaded workloads.' },
+      { label: 'Global C-State Control', value: () => 'Auto', help: 'CPU C-States allow processor to enter low-power idle modes. Disable for minimum latency in server workloads.' },
+      { sep: true },
+      { title: 'PCIe / NVMe Configuration' },
+      { label: 'PCIe Speed (x16 Slot 1)', value: () => state.settings.pcie_speed, key: 'pcie_speed', options: ['Auto','PCIe 4.0','PCIe 3.0'], help: 'PCIe link speed for primary GPU slot. Auto detects device capability.' },
+      { label: 'Resizable BAR (ReBAR)', value: () => state.settings.resizable_bar, key: 'resizable_bar', options: ['Enabled','Disabled'], help: 'Allows CPU to access full GPU VRAM at once rather than in 256MB windows. Improves GPU-intensive workload performance.' },
+      { label: 'Above 4G Decoding', value: () => state.settings.above_4g, key: 'above_4g', options: ['Enabled','Disabled'], help: 'Required for Resizable BAR and large GPU memory apertures. Must be enabled for ReBAR to function.' },
+      { label: 'SR-IOV Support', value: () => 'Disabled', help: 'Single Root I/O Virtualization. Enables PCIe device partitioning for VMs.' },
+      { sep: true },
+      { title: 'SATA Configuration' },
+      { label: 'SATA Mode', value: () => state.settings.sata_mode, key: 'sata_mode', options: ['AHCI','RAID','IDE'], help: 'SATA controller operation mode. AHCI enables hot-plug and NCQ. RAID enables Intel RST/AMD RAID.' },
+      { label: 'NVMe RAID Mode', value: () => state.settings.nvme_raid, key: 'nvme_raid', options: ['Enabled','Disabled'], help: 'Enables NVMe RAID via AMD RAIDXPERT or Intel VROC. Requires compatible NVMe devices.' },
+      { sep: true },
+      { title: 'Onboard Devices' },
+      { label: 'HD Audio Controller', value: () => state.settings.onboard_audio, key: 'onboard_audio', options: ['Enabled','Disabled'], help: 'Realtek ALC4082 HD Audio codec. Disable if using a discrete audio card.' },
+      { label: '2.5G LAN Controller', value: () => state.settings.onboard_lan, key: 'onboard_lan', options: ['Enabled','Disabled'], help: 'Intel I225-V onboard NIC. Disable if using a PCIe network card.' },
+      { label: 'USB 3.2 Gen2 Controllers', value: () => state.settings.usb_30, key: 'usb_30', options: ['Enabled','Disabled'], help: 'xHCI USB 3.2 host controller. Disabling reverts to USB 2.0 legacy mode.' },
+      { label: 'Intel SGX', value: () => state.settings.sgx, key: 'sgx', options: ['Software Controlled','Enabled','Disabled'], help: 'Intel Software Guard Extensions — hardware-based memory encryption for secure enclaves.' },
+    ]
+  },
+  monitor: {
+    label: 'Monitor',
+    icon: '◎',
+    sections: [
+      { title: 'Fan Speed Monitor' },
+      { label: 'CPU Fan (CHA_FAN1)', value: () => '1240 RPM', valueClass: 'cyan', help: 'Current CPU fan speed. 0 RPM may indicate fan not connected or stopped (check seating).' },
+      { label: 'Chassis Fan 1', value: () => '920 RPM', valueClass: 'cyan', help: 'Case fan on CHA_FAN1 header.' },
+      { label: 'Chassis Fan 2', value: () => '920 RPM', valueClass: 'cyan', help: 'Case fan on CHA_FAN2 header.' },
+      { label: 'AIO Pump (W_PUMP)', value: () => '2800 RPM', valueClass: 'cyan', help: 'AIO cooler pump speed. Lower than 1500 RPM may indicate pump failure.' },
+      { label: 'Chassis Fan 3', value: () => 'N/A', valueClass: 'gray', help: 'No fan detected on this header.' },
+      { sep: true },
+      { title: 'Temperature Readings' },
+      { label: 'CPU Temperature', value: () => '38 °C', valueClass: 'cyan', help: 'CPU package thermal diode. Safe under 95°C under load.' },
+      { label: 'Motherboard Temperature', value: () => '34 °C', valueClass: 'cyan', help: 'Ambient PCB sensor near chipset.' },
+      { label: 'VRM Temperature', value: () => '41 °C', valueClass: 'cyan', help: 'Voltage Regulator Module temperature. Sustained over 100°C indicates inadequate VRM cooling.' },
+      { label: 'M.2_1 Temperature', value: () => '47 °C', valueClass: 'yellow', help: 'NVMe SSD temperature. Normal idle: 35-55°C. Throttling begins around 70°C.' },
+      { sep: true },
+      { title: 'Voltage Readings' },
+      { label: 'CPU Core Voltage', value: () => '1.248 V', valueClass: 'cyan', help: 'Measured VCore rail at CPU socket.' },
+      { label: 'CPU SOC Voltage', value: () => '1.102 V', valueClass: 'cyan', help: 'System-on-Chip (chipset) voltage.' },
+      { label: 'DRAM Voltage', value: () => '1.099 V', valueClass: 'cyan', help: 'DDR5 VDDIO measured voltage.' },
+      { label: '+12V Rail', value: () => '12.048 V', valueClass: 'cyan', help: 'ATX 12V rail. Should stay within ±5% (11.4–12.6V).' },
+      { label: '+5V Rail', value: () => '5.022 V', valueClass: 'cyan', help: 'ATX 5V rail. Should stay within ±5% (4.75–5.25V).' },
+      { label: '+3.3V Rail', value: () => '3.312 V', valueClass: 'cyan', help: 'ATX 3.3V rail.' },
+      { sep: true },
+      { title: 'Fan Control' },
+      { label: 'Fan Xpert Control Mode', value: () => state.settings.fan_control, key: 'fan_control', options: ['Standard','Silent','Turbo','Full Speed','Manual'], help: 'Global fan curve profile. Standard = balanced, Silent = quiet with higher temps, Turbo = aggressive cooling.' },
+      { label: 'CPU Q-Fan Control', value: () => state.settings.q_fan_tuning, key: 'q_fan_tuning', options: ['Auto','PWM Mode','DC Mode'], help: 'PWM = 4-pin pulse width modulation. DC = 3-pin voltage-based speed control.' },
+      { label: 'CPU Fan Start Temp', value: () => '25 °C', help: 'Temperature at which CPU fan begins spinning. Below this, fan may stop (zero RPM mode).' },
+      { label: 'CPU Fan Full Speed Temp', value: () => '70 °C', help: 'Temperature at which CPU fan reaches 100% duty cycle.' },
+    ]
+  },
+  boot: {
+    label: 'Boot',
+    icon: '▶',
+    sections: [
+      { title: 'Boot Configuration' },
+      { label: 'Fast Boot', value: () => state.settings.fast_boot, key: 'fast_boot', options: ['Enabled','Disabled'], help: 'Skips POST hardware checks and memory training to reduce power-on to OS time. Disable to troubleshoot boot issues.' },
+      { label: 'Boot Logo Display', value: () => 'Enabled', help: 'Shows manufacturer splash screen during POST instead of verbose text.' },
+      { label: 'POST Delay Time', value: () => '0 sec', help: 'Extra delay added during POST. Useful when Fast Boot prevents keyboard detection for BIOS entry.' },
+      { label: 'Above 4G Decoding', value: () => state.settings.above_4g, key: 'above_4g', options: ['Enabled','Disabled'], help: 'PCIe memory-mapped I/O above 4GB boundary. Required for multi-GPU, ReBAR, and large VRAM configurations.' },
+      { sep: true },
+      { title: 'Secure Boot' },
+      { label: 'Secure Boot State', value: () => state.settings.secure_boot === 'Enabled' ? 'Active' : 'Inactive', valueClass: state.settings.secure_boot === 'Enabled' ? 'cyan' : 'red', help: 'Current Secure Boot enforcement state.' },
+      { label: 'Secure Boot', value: () => state.settings.secure_boot, key: 'secure_boot', options: ['Enabled','Disabled'], help: 'UEFI Secure Boot verifies bootloader cryptographic signatures. Required for Windows 11. Disable to run unsigned Linux kernels or custom bootloaders.' },
+      { label: 'Secure Boot Mode', value: () => 'Standard', help: 'Standard = uses built-in Microsoft keys. Custom = user-managed key database (for custom signing).' },
+      { label: 'Key Management', value: () => '→ Enter to manage', valueClass: 'yellow', help: 'Manage Platform Key (PK), Key Exchange Keys (KEK), Signature Database (db), and Revocation List (dbx).' },
+      { sep: true },
+      { title: 'Boot Mode' },
+      { label: 'CSM (Compatibility Support Module)', value: () => state.settings.csm, key: 'csm', options: ['Disabled','Enabled'], help: 'Legacy BIOS compatibility layer. Enable for old GPUs without UEFI GOP or legacy OS. Disabling required for Secure Boot + Windows 11.' },
+      { label: 'Boot Mode Select', value: () => state.settings.boot_mode, key: 'boot_mode', options: ['UEFI','Legacy','Both'], help: 'UEFI mode uses GPT partition tables. Legacy (MBR) for older OSes. "Both" enables CSM for mixed environments.' },
+      { sep: true },
+      { title: 'Boot Priority Order' },
+      { label: '1st Boot Device', value: () => state.settings.boot_order[0], help: 'Primary boot device. System tries this first. Typically Windows Boot Manager or your main OS drive.' },
+      { label: '2nd Boot Device', value: () => state.settings.boot_order[1], help: 'Fallback if 1st device fails or is absent.' },
+      { label: '3rd Boot Device', value: () => state.settings.boot_order[2], help: 'Tertiary fallback. Often USB or network boot.' },
+      { label: 'Network Stack (PXE)', value: () => 'Disabled', help: 'Enables network boot via PXE (Preboot Execution Environment). Used in enterprise deployment.' },
+    ]
+  },
+  security: {
+    label: 'Security',
+    icon: '🔒',
+    sections: [
+      { title: 'Platform Security' },
+      { label: 'Administrator Password', value: () => 'Not Installed', valueClass: 'gray', help: 'Set a password to restrict BIOS access. Prevents unauthorized firmware changes.' },
+      { label: 'User Password', value: () => 'Not Installed', valueClass: 'gray', help: 'Limits access to a read-only BIOS view. Admin password must be set first.' },
+      { label: 'Master Boot Record (MBR) Lock', value: () => 'Disabled', help: 'Prevents write access to MBR. Protects against bootkit malware.' },
+      { sep: true },
+      { title: 'TPM Configuration' },
+      { label: 'AMD fTPM Switch', value: () => state.settings.tpm, key: 'tpm', options: ['Enabled','Disabled'], help: 'Firmware TPM 2.0 using AMD PSP (Platform Security Processor). Required for Windows 11, BitLocker, and attestation.' },
+      { label: 'TPM Status', value: () => 'Present, Enabled, Active', valueClass: 'cyan', help: 'TPM device detection and current functional state.' },
+      { label: 'TPM Spec Version', value: () => '2.0', help: 'TPM specification version. Windows 11 requires TPM 2.0.' },
+      { label: 'Clear TPM', value: () => '→ Enter to clear', valueClass: 'red', help: 'Clears all TPM keys and data. WARNING: This will destroy BitLocker keys and enrolled credentials. Only do this before reinstalling OS or replacing motherboard.' },
+      { sep: true },
+      { title: 'I/O Interface Security' },
+      { label: 'Front USB Port Lock', value: () => 'Unlocked', help: 'Lock specific USB ports from operation. Used in corporate/kiosk environments to prevent USB boot or data theft.' },
+      { label: 'Rear USB Port Lock', value: () => 'Unlocked', help: 'Lock rear panel USB ports.' },
+      { label: 'Memory R/W Protect', value: () => 'Disabled', help: 'Write-protect specific DRAM ranges. Advanced security feature.' },
+    ]
+  },
+  tool: {
+    label: 'Tool',
+    icon: '⚙',
+    sections: [
+      { title: 'BIOS Update & Backup' },
+      { label: 'ASUS EZ Flash 3', value: () => '→ Launch', valueClass: 'yellow', help: 'Flash BIOS from USB drive or internet. Select .CAP file from FAT32-formatted USB. Do not power off during flash.' },
+      { label: 'BIOS Flashback', value: () => 'Ready', valueClass: 'cyan', help: 'Flash BIOS without CPU/RAM installed using USB + power only. For recovery of dead systems.' },
+      { label: 'Overclocking Profile', value: () => '6 Slots Available', help: 'Save or load up to 8 complete BIOS setting profiles. Useful for switching between stable and OC configurations.' },
+      { sep: true },
+      { title: 'ASUS Special Features' },
+      { label: 'ASUS User Profile', value: () => 'Profile 1 (Default)', help: 'Named BIOS profile slots. Save current settings, restore later.' },
+      { label: 'MemTest86 Launch', value: () => '→ Launch', valueClass: 'yellow', help: 'Embedded RAM testing tool. Run before blaming other components for instability.' },
+      { label: 'Secure Erase (NVMe)', value: () => '→ Launch', valueClass: 'yellow', help: 'Issue NVMe Secure Erase command to wipe SSDs. Resets drive to factory state, useful before selling.' },
+      { label: 'ASUS SPD Information', value: () => '→ View', valueClass: 'yellow', help: 'Reads Serial Presence Detect data from installed DIMMs — vendor, timings, XMP profiles embedded in module.' },
+      { sep: true },
+      { title: 'Power Management' },
+      { label: 'ErP Ready', value: () => state.settings.erp, key: 'erp', options: ['Disabled','S4+S5','S5'], help: 'EU Energy-related Products compliance. Limits standby power to <1W. Disables Wake-on-LAN and USB charging in sleep.' },
+      { label: 'Restore on AC Power Loss', value: () => state.settings.power_on_ac, key: 'power_on_ac', options: ['Last State','Power Off','Power On'], help: 'Behavior after a power outage. "Last State" = restore previous power state. "Power On" = always boot after AC restored.' },
+      { label: 'Wake on LAN', value: () => state.settings.wake_on_lan, key: 'wake_on_lan', options: ['Enabled','Disabled'], help: 'Network wake signal (Magic Packet) wakes PC from S4/S5 sleep. Requires ErP to be disabled.' },
+      { label: 'RTC Wake (Scheduled Boot)', value: () => 'Disabled', help: 'Wakes system at a scheduled time using real-time clock. Used for maintenance tasks or backups.' },
+    ]
+  },
+  exit: {
+    label: 'Exit',
+    icon: '✕',
+    sections: [
+      { title: 'Exit Options' },
+      { label: 'Save Changes & Reset', value: () => '→ Enter', valueClass: 'yellow', help: 'Write all modified settings to NVRAM and reboot. Changes take effect after restart.' },
+      { label: 'Discard Changes & Exit', value: () => '→ Enter', valueClass: 'red', help: 'Abandon all changes made this session and reboot. BIOS reverts to state before you opened it.' },
+      { label: 'Restore Defaults', value: () => '→ Enter', valueClass: 'red', help: 'Load factory-default values for all BIOS settings. Does NOT affect saved profiles.' },
+      { label: 'Load Optimized Defaults', value: () => '→ Enter', valueClass: 'yellow', help: 'Load ASUS recommended defaults (may differ from factory). Typically enables XMP, best boot config.' },
+      { sep: true },
+      { title: 'BIOS Setup Save State' },
+      { label: 'Last Modified Time', value: () => 'Session not saved', valueClass: 'gray', help: 'Timestamp of last successful BIOS save.' },
+      { label: 'Changes Pending', value: () => 'None', valueClass: 'cyan', help: 'Number of settings changed this session.' },
+    ]
+  }
+};
+
+let currentPage = 'main';
+let focusedRow = 0;
+let allRows = [];
+
+function renderTopNav() {
+  const nav = document.getElementById('top-nav');
+  nav.innerHTML = '';
+  Object.entries(pages).forEach(([key, pg]) => {
+    const t = document.createElement('div');
+    t.className = 'top-tab' + (key === currentPage ? ' active' : '');
+    t.textContent = pg.label;
+    t.onclick = () => switchPage(key);
+    nav.appendChild(t);
+  });
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  const pg = pages[currentPage];
+  const itemRows = (pg.sections||[]).filter(s => s.label && !s.title && !s.sep);
+  itemRows.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'tab' + (i === focusedRow ? ' active' : '');
+    d.textContent = item.label.length > 22 ? item.label.slice(0,21)+'…' : item.label;
+    d.onclick = () => { focusedRow = i; renderAll(); };
+    sb.appendChild(d);
+  });
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  allRows = [];
+  const pg = pages[currentPage];
+  let itemIdx = 0;
+  (pg.sections||[]).forEach(sec => {
+    if (sec.title) {
+      const d = document.createElement('div');
+      d.className = 'section-title';
+      d.textContent = sec.title;
+      main.appendChild(d);
+    } else if (sec.sep) {
+      const d = document.createElement('div');
+      d.className = 'group-separator';
+      main.appendChild(d);
+    } else if (sec.label) {
+      const thisIdx = itemIdx;
+      const row = document.createElement('div');
+      row.className = 'row' + (thisIdx === focusedRow ? ' focused' : '');
+      const valClass = sec.valueClass || (sec.key ? 'yellow' : '');
+      row.innerHTML = `<span class="label">${sec.label}</span><span class="value ${valClass}">${sec.value()}</span>`;
+      row.onclick = () => {
+        focusedRow = thisIdx;
+        if (sec.key && sec.options) openPopup(sec);
+        else renderAll();
+      };
+      row.onmouseenter = () => {
+        document.getElementById('help-text').textContent = sec.help || '';
+      };
+      main.appendChild(row);
+      allRows.push({ el: row, sec, idx: thisIdx });
+      itemIdx++;
+    }
+  });
+  // Update help for focused
+  const focused = allRows.find(r => r.idx === focusedRow);
+  if (focused) document.getElementById('help-text').textContent = focused.sec.help || '';
+}
+
+function renderAll() {
+  renderTopNav();
+  renderSidebar();
+  renderMain();
+}
+
+function switchPage(key) {
+  currentPage = key;
+  focusedRow = 0;
+  renderAll();
+}
+
+let popup = null;
+function openPopup(sec) {
+  closePopup();
+  const overlay = document.createElement('div');
+  overlay.className = 'popup-overlay';
+  overlay.style.position = 'fixed';
+  overlay.style.top = '0';
+  overlay.style.left = '0';
+  overlay.style.right = '0';
+  overlay.style.bottom = '0';
+  const pop = document.createElement('div');
+  pop.className = 'popup';
+  pop.innerHTML = `<div class="popup-title">${sec.label}</div><div class="popup-body" id="popup-body"></div><div class="popup-footer">↑↓ Select  Enter/Click Confirm  Esc Cancel</div>`;
+  const body = pop.querySelector('#popup-body');
+  sec.options.forEach(opt => {
+    const d = document.createElement('div');
+    d.className = 'popup-option' + (state.settings[sec.key] === opt ? ' selected' : '');
+    d.textContent = opt;
+    d.onclick = () => {
+      state.settings[sec.key] = opt;
+      closePopup();
+      renderAll();
+    };
+    body.appendChild(d);
+  });
+  overlay.appendChild(pop);
+  overlay.onclick = (e) => { if (e.target === overlay) closePopup(); };
+  document.getElementById('bios').style.position = 'relative';
+  document.getElementById('bios').appendChild(overlay);
+  popup = overlay;
+}
+
+function closePopup() {
+  if (popup) { popup.remove(); popup = null; }
+}
+
+// Clock update
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {hour12: false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (popup) {
+    if (e.key === 'Escape') closePopup();
+    return;
+  }
+  const pg = pages[currentPage];
+  const items = (pg.sections||[]).filter(s => s.label && !s.title && !s.sep);
+  if (e.key === 'ArrowDown') { focusedRow = Math.min(focusedRow+1, items.length-1); renderAll(); }
+  if (e.key === 'ArrowUp') { focusedRow = Math.max(focusedRow-1, 0); renderAll(); }
+  if (e.key === 'Enter') {
+    const sec = items[focusedRow];
+    if (sec && sec.key && sec.options) openPopup(sec);
+  }
+  if (e.key === 'Escape') closePopup();
+  const keys = Object.keys(pages);
+  const ci = keys.indexOf(currentPage);
+  if (e.key === 'ArrowRight') { switchPage(keys[(ci+1)%keys.length]); }
+  if (e.key === 'ArrowLeft') { switchPage(keys[(ci-1+keys.length)%keys.length]); }
+});
+
+renderAll();
+</script>
